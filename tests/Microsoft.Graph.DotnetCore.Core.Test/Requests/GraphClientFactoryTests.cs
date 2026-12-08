@@ -201,11 +201,13 @@ namespace Microsoft.Graph.DotnetCore.Core.Test.Requests
             }
         }
 
-        [Fact]
-        public async Task SendRequest_RedirectAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.TemporaryRedirect)]
+        [InlineData((HttpStatusCode)308)]
+        public async Task SendRequest_RedirectPreservesMethodAsync(HttpStatusCode statusCode)
         {
             var httpRequestMessage = new HttpRequestMessage(HttpMethod.Post, "http://example.org/foo");
-            var redirectResponse = new HttpResponseMessage(HttpStatusCode.MovedPermanently);
+            var redirectResponse = new HttpResponseMessage(statusCode);
 
             redirectResponse.Headers.Location = new Uri("http://example.org/bar");
             var oKResponse = new HttpResponseMessage(HttpStatusCode.OK);
@@ -214,8 +216,9 @@ namespace Microsoft.Graph.DotnetCore.Core.Test.Requests
             using (HttpClient client = GraphClientFactory.Create(finalHandler: this.testHttpMessageHandler))
             {
                 var response = await client.SendAsync(httpRequestMessage, new CancellationToken());
-                Assert.Equal(response, oKResponse);
-                Assert.Equal(response.RequestMessage.Method, httpRequestMessage.Method);
+                Assert.Same(oKResponse, response);
+                Assert.Equal(HttpMethod.Post, response.RequestMessage.Method);
+                Assert.Equal(redirectResponse.Headers.Location, response.RequestMessage.RequestUri);
                 Assert.NotSame(response.RequestMessage, httpRequestMessage);
             }
 
