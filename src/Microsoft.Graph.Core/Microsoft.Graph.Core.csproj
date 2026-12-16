@@ -65,6 +65,7 @@
   </ItemGroup>
   <!-- Verify all PackageReferences here are up to date before releasing new version -->
   <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
     <PackageReference Include="Microsoft.IdentityModel.Validators" Version="8.23.0" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.402" PrivateAssets="All" />
@@ -81,6 +82,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup Condition=" '$(TargetFramework)' == 'net462' ">
-    <PackageReference Include="System.Net.Http.WinHttpHandler" Version="10.0.7" />
+    <PackageReference Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
   </ItemGroup>
 </Project>
