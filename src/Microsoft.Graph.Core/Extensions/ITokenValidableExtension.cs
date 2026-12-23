@@ -83,7 +83,7 @@ namespace Microsoft.Graph
             return false;// All issuers failed
         }
 
-        private static bool IsTokenValid(string token, JwtSecurityTokenHandler handler, OpenIdConnectConfiguration openIdConfig, IEnumerable<string> issuersToValidate, IEnumerable<string> appIds)
+        internal static bool IsTokenValid(string token, JwtSecurityTokenHandler handler, OpenIdConnectConfiguration openIdConfig, IEnumerable<string> issuersToValidate, IEnumerable<string> appIds)
         {
             try
             {
@@ -98,14 +98,26 @@ namespace Microsoft.Graph
                     IssuerSigningKeys = openIdConfig.SigningKeys
                 };
                 tokenValidationParameters.EnableAadSigningKeyIssuerValidation();
-                handler.ValidateToken(token, tokenValidationParameters, out _);
+                handler.ValidateToken(token, tokenValidationParameters, out var validatedToken);
+                if (!(validatedToken is JwtSecurityToken jwtToken))
+                    return false;
+
+                jwtToken.Payload.TryGetValue("ver", out var version);
+                var publisherClaim = (version as string) switch
+                {
+                    "1.0" => "appid",
+                    "2.0" => "azp",
+                    _ => null
+                };
+
+                return publisherClaim != null
+                    && jwtToken.Payload.TryGetValue(publisherClaim, out var publisher)
+                    && string.Equals(publisher as string, "0bf30f3b-4a52-48df-9a82-234910c4a086", StringComparison.OrdinalIgnoreCase);
             }
             catch
             {
                 return false;
             }
-
-            return true;
         }
     }
 }
